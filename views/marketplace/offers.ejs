@@ -1,0 +1,46 @@
+<%- include("../partials/header") %>
+
+<h1 class="mb-4">Incoming Trade Offers</h1>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<% if (offers.length === 0) { %>
+  <div class="alert alert-info">No offers yet.</div>
+<% } %>
+
+<div class="row g-3">
+  <% offers.forEach((offer) => { %>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Offer from <%= offer.fromUser %></h5>
+            <span class="badge <%= offer.status === 'pending' ? 'bg-warning text-dark' : offer.status === 'accepted' ? 'bg-success' : 'bg-secondary' %>">
+              <%= offer.status %>
+            </span>
+          </div>
+          <p class="mb-1"><strong>Offered item:</strong> <%= offer.offeredItem %></p>
+          <p class="text-muted mb-2"><strong>Listing ID:</strong> <%= offer.listingId %></p>
+
+          <% if (offer.status === "pending") { %>
+            <div class="d-flex gap-2">
+              <form method="POST" action="/marketplace/offers/<%= offer.id %>/accept">
+                <button class="btn btn-success btn-sm" type="submit">Accept</button>
+              </form>
+              <form method="POST" action="/marketplace/offers/<%= offer.id %>/reject">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include("../partials/footer") %>

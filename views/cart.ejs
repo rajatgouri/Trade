@@ -1,0 +1,67 @@
+<%- include("partials/header") %>
+
+<h1 class="mb-4">Your Cart</h1>
+
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<% if (!cart || cart.lines.edges.length === 0) { %>
+  <div class="alert alert-info">Your cart is empty.</div>
+  <a class="btn btn-primary" href="/">Continue Shopping</a>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Variant</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% cart.lines.edges.forEach((lineEdge) => { const line = lineEdge.node; %>
+          <tr>
+            <td><%= line.merchandise.product.title %></td>
+            <td><%= line.merchandise.title %></td>
+            <td>
+              <%= line.merchandise.price.currencyCode %>
+              <%= Number(line.merchandise.price.amount).toFixed(2) %>
+            </td>
+            <td style="max-width: 170px;">
+              <form method="POST" action="/cart/update" class="d-flex gap-2">
+                <input type="hidden" name="lineId" value="<%= line.id %>" />
+                <input
+                  type="number"
+                  min="1"
+                  name="quantity"
+                  value="<%= line.quantity %>"
+                  class="form-control form-control-sm"
+                />
+                <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+              </form>
+            </td>
+            <td>
+              <form method="POST" action="/cart/remove">
+                <input type="hidden" name="lineId" value="<%= line.id %>" />
+                <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="fs-5 fw-semibold">
+    Total:
+    <%= cart.cost.totalAmount.currencyCode %>
+    <%= Number(cart.cost.totalAmount.amount).toFixed(2) %>
+  </p>
+
+  <a class="btn btn-success" href="/checkout">Proceed to Checkout</a>
+<% } %>
+
+<%- include("partials/footer") %>

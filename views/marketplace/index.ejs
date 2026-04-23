@@ -1,0 +1,69 @@
+<%- include("../partials/header") %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="mb-0">Community Marketplace</h1>
+  <a class="btn btn-primary" href="/marketplace/new">Create Listing</a>
+</div>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+<% if (!currentUser) { %>
+  <div class="alert alert-warning">
+    Set a username to start buying, selling, and trading.
+    <a href="/account">Set username</a>
+  </div>
+<% } %>
+
+<div class="row g-4">
+  <% listings.forEach((listing) => { %>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-0"><%= listing.title %></h5>
+            <span class="badge bg-secondary"><%= listing.status %></span>
+          </div>
+          <p class="text-muted mb-2">Seller: <strong><%= listing.seller %></strong></p>
+          <p class="card-text"><%= listing.description %></p>
+          <p class="mb-1">
+            <strong>Price:</strong>
+            <%= Number(listing.price || 0).toFixed(2) %>
+          </p>
+          <p class="text-muted"><strong>Open to trade for:</strong> <%= listing.tradeFor || "Any fair offer" %></p>
+
+          <% if (currentUser && currentUser !== listing.seller) { %>
+            <div class="d-flex gap-2 flex-wrap">
+              <form method="POST" action="/marketplace/buy">
+                <input type="hidden" name="listingId" value="<%= listing.id %>" />
+                <button class="btn btn-success btn-sm" type="submit">Buy Now</button>
+              </form>
+              <form method="POST" action="/marketplace/offer" class="d-flex gap-2">
+                <input type="hidden" name="listingId" value="<%= listing.id %>" />
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  name="offeredItem"
+                  placeholder="Your trade offer"
+                  required
+                />
+                <button class="btn btn-outline-primary btn-sm" type="submit">Offer Trade</button>
+              </form>
+            </div>
+          <% } else if (currentUser === listing.seller) { %>
+            <p class="text-muted mb-0">This is your listing.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<% if (listings.length === 0) { %>
+  <div class="alert alert-info mt-4">No active listings yet. Be the first to sell something.</div>
+<% } %>
+
+<%- include("../partials/footer") %>

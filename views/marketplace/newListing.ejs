@@ -1,0 +1,31 @@
+<%- include("../partials/header") %>
+
+<h1 class="mb-4">Create Marketplace Listing</h1>
+
+<form method="POST" action="/marketplace/new" style="max-width: 700px;">
+  <div class="mb-3">
+    <label class="form-label" for="title">Item title</label>
+    <input id="title" name="title" class="form-control" required />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="description">Description</label>
+    <textarea id="description" name="description" rows="4" class="form-control" required></textarea>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="price">Sell price</label>
+      <input id="price" name="price" type="number" min="0" step="0.01" class="form-control" value="0" />
+      <div class="form-text">Set 0 if this is trade-only.</div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label" for="tradeFor">What do you want in trade?</label>
+      <input id="tradeFor" name="tradeFor" class="form-control" placeholder="e.g. iPhone 12, Gaming console" />
+    </div>
+  </div>
+
+  <button class="btn btn-primary" type="submit">Publish Listing</button>
+</form>
+
+<%- include("../partials/footer") %>

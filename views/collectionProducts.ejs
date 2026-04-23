@@ -1,0 +1,53 @@
+<%- include("partials/header") %>
+
+<h1 class="mb-2"><%= collection.title %></h1>
+<p class="text-muted"><%= collection.description %></p>
+
+<form method="GET" action="/collection/<%= collection.handle %>" class="mb-4" style="max-width: 320px;">
+  <label class="form-label">Sort</label>
+  <select name="sort" class="form-select" onchange="this.form.submit()">
+    <option value="featured" <%= sortBy === "featured" ? "selected" : "" %>>Featured</option>
+    <option value="newest" <%= sortBy === "newest" ? "selected" : "" %>>Newest</option>
+    <option value="price-asc" <%= sortBy === "price-asc" ? "selected" : "" %>>Price: Low to High</option>
+    <option value="price-desc" <%= sortBy === "price-desc" ? "selected" : "" %>>Price: High to Low</option>
+    <option value="title-asc" <%= sortBy === "title-asc" ? "selected" : "" %>>Title: A-Z</option>
+    <option value="title-desc" <%= sortBy === "title-desc" ? "selected" : "" %>>Title: Z-A</option>
+  </select>
+</form>
+
+<div class="row g-4">
+  <% collection.products.edges.forEach((productEdge) => { const product = productEdge.node; %>
+    <% const firstVariant = product.variants?.edges?.[0]?.node; %>
+    <% const saleAmount = Number(firstVariant?.price?.amount || 0); %>
+    <% const compareAmount = Number(firstVariant?.compareAtPrice?.amount || 0); %>
+    <% const hasRrp = compareAmount > saleAmount && saleAmount > 0; %>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <% if (product.featuredImage?.url) { %>
+          <img
+            src="<%= product.featuredImage.url %>"
+            class="card-img-top"
+            alt="<%= product.featuredImage.altText || product.title %>"
+            style="height: 220px; object-fit: cover;"
+          />
+        <% } %>
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title"><%= product.title %></h5>
+          <p class="card-text text-muted small"><%= (product.description || "").slice(0, 100) %>...</p>
+          <p class="fw-semibold mt-auto">
+            <%= firstVariant?.price?.currencyCode || "" %>
+            <%= Number(firstVariant?.price?.amount || 0).toFixed(2) %>
+            <% if (hasRrp) { %>
+              <span class="text-muted text-decoration-line-through ms-2 fw-normal">
+                RRP <%= firstVariant.compareAtPrice.currencyCode %> <%= Number(firstVariant.compareAtPrice.amount).toFixed(2) %>
+              </span>
+            <% } %>
+          </p>
+          <a class="btn btn-primary w-100" href="/product/<%= product.handle %>">View Product</a>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include("partials/footer") %>
